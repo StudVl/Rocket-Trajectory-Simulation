@@ -38,7 +38,7 @@ typedef struct {
     double t_flight;    // Συνολική διάρκεια πτήσης (s)
     double x_final;     // Τελική συντεταγμένη x στο έδαφος (m)
     double y_final;     // Τελική συντεταγμένη y στο έδαφος (m)
-}simSummary;
+}FlightMetrics;
 
 /**
  * Υπολογίζει το διάνυσμα παραγώγων dY/dt = f(t, Y)
@@ -90,5 +90,61 @@ static void compute_derivates(double t, const double Y[6], const SimParams *p, i
     dY[3] = (Tx + FD_x) / m;
     dY[4] = (Ty + FD_y) / m;
     dY[5] = ((Tz + FD_z) / m) - p->g;
+}
+
+//Μέθοδος Euler
+static void euler_method(double t, double dt,const double Y[6],const SimParams *p,int powered,double Y_next[6])
+{
+    double k1[6];
+    compute_derivates(t,Y,p,powered,k1);
+    for(int i = 0; i < 6 ; i++)
+    {
+        Y_next[i] = Y[i] + dt * k1[i];
+    }
+}
+
+//Μέθοδος Runge-Kutta 4ης Τάξης
+static void rk4_method(double t, double dt, const double Y[6], const SimParams *p, int powered, double Y_next[6])
+{
+    double k1[6],k2[6],k3[6],k4[6],Y_temp[6];
+
+    //k1 = f(t, Y)
+    compute_derivates(t,Y,p,powered,k1);
+
+    //k2 = f(t + dt/2, Y + (dt/2)*k1)
+    for (int i = 0; i < 6; i++)
+    {
+        Y_temp[i] = Y[i] + 0.5 * dt * k1[i];
+    }
+    compute_derivates(t,Y,p,powered,k2);
+
+    // k3 = f(t + dt/2, Y + (dt/2)*k2)
+    for (int i = 0; i < 6; i++)
+    {
+        Y_temp[i] = Y[i] + 0.5 * dt * k3[i];
+    }
+    compute_derivates(t,Y,p,powered,k3);
+
+    // k4 = f(t + dt, Y + dt*k3)
+    for(int i = 0; i < 6; i++)
+    {
+        Y_temp[i] = Y[i] + dt * k3[i];
+    }
+    compute_derivates(t,Y,p,powered,k4);
+
+    // Συνδυασμός των 4 κλίσεων (Σταθμισμένος Μέσος Όρος)
+    for (int i = 0; i < 6; i++) 
+    {
+        Y_next[i] = Y[i] + (dt / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
+    }
+
+    /**
+ * Κύρια συνάρτηση προσομοίωσης που καλείται από την Python (via ctypes).
+ * Γεμίζει τους προ-δεσμευμένους πίνακες t_out, x_out, ..., vz_out (μέγιστου μεγέθους max_len)
+ * και επιστρέφει τα συγκεντρωτικά αποτελέσματα στη δομή SimSummary.
+ */
+
+//EXPORT FlightMetrics run_simulation()
+
 }
 
