@@ -69,7 +69,7 @@ with tab1:
             scene=dict(xaxis_title="x (m)", yaxis_title="y (m)", zaxis_title="z (m)"),
             height=520, margin=dict(l=0, r=0, b=0, t=40)
         )
-        st.plotly_chart(fig_3d, use_container_width=True)
+        st.plotly_chart(fig_3d, width="stretch")
 
     with col_v:
         fig_v = go.Figure()
@@ -83,7 +83,7 @@ with tab1:
             xaxis_title="Χρόνος t (s)", yaxis_title="Ταχύτητα v (m/s)",
             height=520, margin=dict(l=0, r=0, b=0, t=40)
         )
-        st.plotly_chart(fig_v, use_container_width=True)
+        st.plotly_chart(fig_v, width="stretch")
 
 with tab2:
     # Υποδειγματοληψία για ομαλό animation (~60 καρέ)
@@ -134,7 +134,7 @@ with tab2:
         ),
         frames=frames
     )
-    st.plotly_chart(fig_anim, use_container_width=True)
+    st.plotly_chart(fig_anim, width="stretch")
 
 with tab3:
     st.subheader("1. Σύγκριση Euler vs RK4 για h ∈ {0.2, 0.1, 0.05} (Άνεμος w = [0, 12, 0])")
@@ -147,7 +147,7 @@ with tab3:
                 "z_max (m)": round(r["max_z"], 4), "t_max (s)": round(r["t_max_z"], 4),
                 "t_flight (s)": round(r["t_flight"], 4), "x_f (m)": round(r["x_final"], 4), "y_f (m)": round(r["y_final"], 4)
             })
-    st.dataframe(pd.DataFrame(rows_h), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows_h), width="stretch", hide_index=True)
 
     st.subheader("2. Οι 4 Περιπτώσεις Ανέμου & Αντίστασης (RK4, h = 0.05 s)")
     cases = [
@@ -166,6 +166,6 @@ with tab3:
         })
         fig_cases.add_trace(go.Scatter3d(x=r["x"], y=r["y"], z=r["z"], mode="lines", name=label, line=dict(width=4)))
 
-    st.dataframe(pd.DataFrame(rows_cases), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows_cases), width="stretch", hide_index=True)
     fig_cases.update_layout(title="Σύγκριση Τροχιών των 4 Πειραματικών Περιπτώσεων", scene=dict(xaxis_title="x (m)", yaxis_title="y (m)", zaxis_title="z (m)"), height=500)
-    st.plotly_chart(fig_cases, use_container_width=True)
+    st.plotly_chart(fig_cases, width="stretch")
