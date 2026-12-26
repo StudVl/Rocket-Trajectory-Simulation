@@ -1,3 +1,4 @@
+import time
 import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
@@ -22,7 +23,8 @@ wx = st.sidebar.number_input("wx (m/s)", value=0.0, step=1.0)
 wy = st.sidebar.number_input("wy (m/s)", value=12.0, step=1.0)
 wz = st.sidebar.number_input("wz (m/s)", value=0.0, step=1.0)
 
-# --- Εκτέλεση κύριας προσομοίωσης μέσω C DLL ---
+# --- Εκτέλεση κύριας προσομοίωσης μέσω C DLL + Χρονομέτρηση ---
+t_start = time.perf_counter()
 res = simulate_rocket(
     theta_deg=theta_deg,
     phi_deg=phi_deg,
@@ -31,13 +33,15 @@ res = simulate_rocket(
     h=h,
     method=method,
 )
+elapsed_ms = (time.perf_counter() - t_start) * 1000.0
 
 # --- Κάρτες Βασικών Μετρικών (Βήμα 4) ---
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Μέγιστο Ύψος (z_max)", f"{res['max_z']:.2f} m", f"στις t = {res['t_max_z']:.2f} s")
 c2.metric("Διάρκεια Πτήσης (t_f)", f"{res['t_flight']:.2f} s")
 c3.metric("Σημείο Προσγείωσης x_f", f"{res['x_final']:.2f} m")
 c4.metric("Πλευρική Απόκλιση y_f", f"{res['y_final']:.2f} m")
+c5.metric("Χρόνος C Solver", f"{elapsed_ms:.3f} ms", f"{res['num_steps']} βήματα")
 
 # --- Καρτέλες Οπτικοποίησης & Πειραμάτων ---
 tab1, tab2, tab3 = st.tabs(["3D Τροχιά & Ταχύτητα", "3D Animation Πτήσης", "Πειραματική Αξιολόγηση (Βήμα 5)"])
